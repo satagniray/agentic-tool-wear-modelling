@@ -1,0 +1,17 @@
+** WearScribe-generated Abaqus input snippet
+** Worn cutting-edge 2D cross-section, VB = {{ vb_mm }} mm
+** Generated {{ generated_at }}
+** NOTE: this is a valid, well-formed part/node definition demonstrating
+** the wear-to-INP generation pattern used in the author's thesis workflow.
+** It is NOT a converging CEL simulation deck -- no material, step, or
+** boundary-condition definitions are included. See the root README's
+** "Scope & limitations" section.
+**
+*PART, NAME=WORN_TOOL_PROFILE
+*NODE
+{%- for x, y in vertices %}
+{{ loop.index }}, {{ "%.6f"|format(x) }}, {{ "%.6f"|format(y) }}, 0.0
+{%- endfor %}
+*NSET, NSET=WORN_EDGE_BOUNDARY, GENERATE
+1, {{ vertices|length }}, 1
+*END PART
