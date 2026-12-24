@@ -19,15 +19,14 @@ Then add it to Claude Desktop's MCP config (claude_desktop_config.json):
       }
     }
 """
+
 from fastmcp import FastMCP
 
-from agent.tools import (
-    load_wear_measurement as _load_wear_measurement,
-    update_tool_geometry as _update_tool_geometry,
-    render_profile as _render_profile,
-    write_inp as _write_inp,
-    explain_change as _explain_change,
-)
+from agent.tools import explain_change as _explain_change
+from agent.tools import load_wear_measurement as _load_wear_measurement
+from agent.tools import render_profile as _render_profile
+from agent.tools import update_tool_geometry as _update_tool_geometry
+from agent.tools import write_inp as _write_inp
 from geometry.tool_profile import ToolProfile
 
 mcp = FastMCP("WearScribe")
@@ -41,8 +40,9 @@ def load_wear_measurement(case: int, run: int) -> dict:
 
 
 @mcp.tool
-def update_tool_geometry(vb_mm: float, rake_deg: float = 5.0, clearance_deg: float = 7.0,
-                          edge_radius_mm: float = 0.02) -> dict:
+def update_tool_geometry(
+    vb_mm: float, rake_deg: float = 5.0, clearance_deg: float = 7.0, edge_radius_mm: float = 0.02
+) -> dict:
     """Mutate the parametric 2D cutting-edge cross-section for a given
     flank-wear width VB (mm), per ISO 3685. Returns the new profile and
     derived quantities (wear-land length, lost cross-sectional area)."""
@@ -64,8 +64,9 @@ def write_inp(profile: dict, name: str = "profile") -> dict:
 
 
 @mcp.tool
-def explain_change(vb_mm: float, lost_area_fraction: float,
-                    doc_mm: float = None, feed_mm_rev: float = None) -> dict:
+def explain_change(
+    vb_mm: float, lost_area_fraction: float, doc_mm: float | None = None, feed_mm_rev: float | None = None
+) -> dict:
     """Explain, in engineering language, what a given flank-wear width and
     area loss imply for cutting behavior and expected tool life."""
     return _explain_change(vb_mm, lost_area_fraction, doc_mm, feed_mm_rev).model_dump()

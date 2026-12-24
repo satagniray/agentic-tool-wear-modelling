@@ -14,8 +14,8 @@ into the flank) -- not a calibrated replica of any specific insert
 geometry or of MTI's CEL wear-equation output. See the root README's
 "Scope & limitations" section.
 """
+
 import math
-from typing import List, Tuple
 
 import numpy as np
 from pydantic import BaseModel, Field
@@ -30,14 +30,15 @@ class ToolParameters(BaseModel):
 
 class ToolProfile(BaseModel):
     """A worn (or sharp, if vb_mm=0) 2D tool cross-section."""
+
     params: ToolParameters
     vb_mm: float = Field(0.0, description="Flank wear land width, mm (ISO 3685)")
-    vertices: List[Tuple[float, float]] = Field(..., description="Closed polygon boundary, mm")
+    vertices: list[tuple[float, float]] = Field(..., description="Closed polygon boundary, mm")
     wear_land_length_mm: float
     lost_area_mm2: float = Field(..., description="Cross-sectional area lost to wear vs. the sharp tool")
 
 
-def _sharp_tool_vertices(p: ToolParameters) -> List[Tuple[float, float]]:
+def _sharp_tool_vertices(p: ToolParameters) -> list[tuple[float, float]]:
     """
     Builds the sharp-tool 2D cross-section polygon in the tool's local
     frame: cutting edge at the origin, rake face extending up-and-back,
@@ -60,8 +61,8 @@ def _sharp_tool_vertices(p: ToolParameters) -> List[Tuple[float, float]]:
     tip_center = (r * math.sin(rake - math.pi / 2 + math.pi), r)  # simplified inward offset
     tip_center = (0.0, r)  # place arc center directly above the nominal sharp point
 
-    start_angle = math.pi / 2 + rake        # where rake face tangent meets arc
-    end_angle = -math.pi / 2 + clearance     # where flank face tangent meets arc
+    start_angle = math.pi / 2 + rake  # where rake face tangent meets arc
+    end_angle = -math.pi / 2 + clearance  # where flank face tangent meets arc
     arc_pts = []
     for i in range(n_arc + 1):
         t = start_angle + (end_angle - start_angle) * (i / n_arc)
@@ -78,11 +79,12 @@ def _sharp_tool_vertices(p: ToolParameters) -> List[Tuple[float, float]]:
     return vertices
 
 
-def build_sharp_profile(params: ToolParameters = None) -> ToolProfile:
+def build_sharp_profile(params: ToolParameters | None = None) -> ToolProfile:
     params = params or ToolParameters()
     vertices = _sharp_tool_vertices(params)
-    return ToolProfile(params=params, vb_mm=0.0, vertices=vertices,
-                        wear_land_length_mm=0.0, lost_area_mm2=0.0)
+    return ToolProfile(
+        params=params, vb_mm=0.0, vertices=vertices, wear_land_length_mm=0.0, lost_area_mm2=0.0
+    )
 
 
 def apply_flank_wear(params: ToolParameters, vb_mm: float, wear_land_angle_deg: float = 3.0) -> ToolProfile:
@@ -119,8 +121,10 @@ def apply_flank_wear(params: ToolParameters, vb_mm: float, wear_land_angle_deg: 
     wear_end = (tip[0] + wear_dir[0] * vb_mm, tip[1] + wear_dir[1] * vb_mm)
 
     flank_dir = (math.cos(clearance), -math.sin(clearance))
-    flank_far_end = (wear_end[0] + flank_dir[0] * params.nose_length_mm,
-                      wear_end[1] + flank_dir[1] * params.nose_length_mm)
+    flank_far_end = (
+        wear_end[0] + flank_dir[0] * params.nose_length_mm,
+        wear_end[1] + flank_dir[1] * params.nose_length_mm,
+    )
 
     # Rebuild the full vertex list from scratch (rake face + arc, unchanged,
     # followed by the new wear-land facet + resumed flank + back), rather
@@ -135,8 +139,10 @@ def apply_flank_wear(params: ToolParameters, vb_mm: float, wear_land_angle_deg: 
     for i in range(n_arc + 1):
         t = start_angle + (end_angle - start_angle) * (i / n_arc)
         arc_pts.append((tip_center[0] + r * math.cos(t), tip_center[1] + r * math.sin(t) - r))
-    rake_end = (arc_pts[0][0] + rake_dir[0] * params.nose_length_mm,
-                arc_pts[0][1] + rake_dir[1] * params.nose_length_mm)
+    rake_end = (
+        arc_pts[0][0] + rake_dir[0] * params.nose_length_mm,
+        arc_pts[0][1] + rake_dir[1] * params.nose_length_mm,
+    )
     back_top = (rake_end[0], rake_end[1] + 1.0)
     back_bottom = (flank_far_end[0], flank_far_end[1] - 1.0)
 
@@ -153,7 +159,7 @@ def apply_flank_wear(params: ToolParameters, vb_mm: float, wear_land_angle_deg: 
     )
 
 
-def _polygon_area(vertices: List[Tuple[float, float]]) -> float:
+def _polygon_area(vertices: list[tuple[float, float]]) -> float:
     """Shoelace formula."""
     arr = np.array(vertices)
     x, y = arr[:, 0], arr[:, 1]

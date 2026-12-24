@@ -9,6 +9,7 @@ Renders a `ToolProfile` (see tool_profile.py) as:
 
 These are the functions behind WearScribe's `render_profile` tool.
 """
+
 import os
 
 import ezdxf
@@ -18,15 +19,30 @@ from matplotlib.patches import Polygon as MplPolygon
 from geometry.tool_profile import ToolProfile, build_sharp_profile
 
 
-def render_png(worn: ToolProfile, out_path: str, sharp: ToolProfile = None) -> str:
+def render_png(worn: ToolProfile, out_path: str, sharp: ToolProfile | None = None) -> str:
     sharp = sharp or build_sharp_profile(worn.params)
 
     fig, ax = plt.subplots(figsize=(6, 5))
 
-    sharp_patch = MplPolygon(sharp.vertices, closed=True, fill=False,
-                              edgecolor="tab:blue", linewidth=2, linestyle="--", label="Sharp edge")
-    worn_patch = MplPolygon(worn.vertices, closed=True, fill=True, alpha=0.25,
-                             edgecolor="tab:red", facecolor="tab:red", linewidth=2, label="Worn edge")
+    sharp_patch = MplPolygon(
+        sharp.vertices,
+        closed=True,
+        fill=False,
+        edgecolor="tab:blue",
+        linewidth=2,
+        linestyle="--",
+        label="Sharp edge",
+    )
+    worn_patch = MplPolygon(
+        worn.vertices,
+        closed=True,
+        fill=True,
+        alpha=0.25,
+        edgecolor="tab:red",
+        facecolor="tab:red",
+        linewidth=2,
+        label="Worn edge",
+    )
     ax.add_patch(sharp_patch)
     ax.add_patch(worn_patch)
 

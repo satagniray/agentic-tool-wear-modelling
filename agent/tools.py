@@ -12,15 +12,16 @@ Keeping the tools framework-agnostic is deliberate: it is what makes "two
 demos, one codebase" possible, and it is good practice regardless of which
 agent framework ends up calling them.
 """
+
 import os
-from typing import Optional
 
 from pydantic import BaseModel, Field
 
-from data.wear_dataset import WearRecord, load_wear_measurement as _load_wear_measurement
-from geometry.tool_profile import ToolParameters, ToolProfile, apply_flank_wear, build_sharp_profile
-from geometry.render import render_png, render_dxf
+from data.wear_dataset import WearRecord
+from data.wear_dataset import load_wear_measurement as _load_wear_measurement
 from geometry.inp_writer import write_inp as _write_inp
+from geometry.render import render_dxf, render_png
+from geometry.tool_profile import ToolParameters, ToolProfile, apply_flank_wear, build_sharp_profile
 
 OUTPUT_DIR = os.path.join(os.path.dirname(__file__), "..", "outputs")
 
@@ -44,7 +45,9 @@ class GeometryUpdateResult(BaseModel):
     profile: ToolProfile
     wear_land_length_mm: float
     lost_area_mm2: float
-    lost_area_fraction: float = Field(..., description="Fraction of the sharp tool's cross-sectional area lost to wear")
+    lost_area_fraction: float = Field(
+        ..., description="Fraction of the sharp tool's cross-sectional area lost to wear"
+    )
 
 
 def update_tool_geometry(
@@ -135,8 +138,8 @@ class ExplanationResult(BaseModel):
 def explain_change(
     vb_mm: float,
     lost_area_fraction: float,
-    doc_mm: Optional[float] = None,
-    feed_mm_rev: Optional[float] = None,
+    doc_mm: float | None = None,
+    feed_mm_rev: float | None = None,
 ) -> ExplanationResult:
     """
     Produce a deterministic, engineering-language explanation of what a
@@ -151,9 +154,14 @@ def explain_change(
     if vb_mm < 0.15:
         severity = "still within a typical acceptable wear band for finishing operations"
     elif vb_mm < 0.30:
-        severity = "past the usual VB=0.2-0.3mm flank-wear criterion used for tool-life decisions in many shops"
+        severity = (
+            "past the usual VB=0.2-0.3mm flank-wear criterion used for " "tool-life decisions in many shops"
+        )
     else:
-        severity = "well past typical flank-wear rejection thresholds and at meaningful risk of accelerated (tertiary-stage) wear"
+        severity = (
+            "well past typical flank-wear rejection thresholds and at "
+            "meaningful risk of accelerated (tertiary-stage) wear"
+        )
 
     parts = [
         f"Flank wear has grown to VB = {vb_mm:.3f} mm, {severity}.",

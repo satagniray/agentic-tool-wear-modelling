@@ -13,12 +13,17 @@ Pydantic AI is model-agnostic; see `MODEL_NAME` below). Without a key, use
 no LLM call required, so the geometry/rendering/INP-generation core is
 demonstrable with zero API cost.
 """
+
 import os
 
 from pydantic_ai import Agent
 
 from agent.tools import (
-    load_wear_measurement, update_tool_geometry, render_profile, write_inp, explain_change,
+    explain_change,
+    load_wear_measurement,
+    render_profile,
+    update_tool_geometry,
+    write_inp,
 )
 
 MODEL_NAME = os.environ.get("WEARSCRIBE_MODEL", "anthropic:claude-3-5-haiku-latest")
@@ -59,6 +64,7 @@ def run_sync(prompt: str) -> str:
 
 if __name__ == "__main__":
     import sys
+
     query = " ".join(sys.argv[1:]) or (
         "The insert in case 3 has reached run 10. Update the tool geometry, "
         "render it, generate an INP file, and explain what the wear means."

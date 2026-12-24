@@ -1,14 +1,15 @@
 """End-to-end sanity tests for WearScribe's deterministic core (data,
 geometry, rendering, INP generation, explanation) -- no LLM/API key
 required. Run with: pytest tests/"""
+
 import os
 import sys
 
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), ".."))
 
-from data.wear_dataset import load_wear_measurement, get_dataset, WearRecord  # noqa: E402
-from geometry.tool_profile import ToolParameters, build_sharp_profile, apply_flank_wear  # noqa: E402
-from agent.tools import update_tool_geometry, render_profile, write_inp, explain_change  # noqa: E402
+from agent.tools import explain_change, render_profile, update_tool_geometry, write_inp  # noqa: E402
+from data.wear_dataset import WearRecord, get_dataset, load_wear_measurement  # noqa: E402
+from geometry.tool_profile import ToolParameters, apply_flank_wear, build_sharp_profile  # noqa: E402
 
 
 def test_dataset_has_16_cases():
@@ -26,6 +27,7 @@ def test_load_wear_measurement_schema():
 
 def test_load_wear_measurement_invalid_raises():
     import pytest
+
     with pytest.raises(ValueError):
         load_wear_measurement(1, 9999)
 
