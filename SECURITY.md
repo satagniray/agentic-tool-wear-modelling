@@ -1,0 +1,1 @@
+# WearScribe - SCEURITY.md

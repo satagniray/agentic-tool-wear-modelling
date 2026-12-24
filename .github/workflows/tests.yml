@@ -1,9 +1,9 @@
 ﻿name: tests
 on:
   push:
-    branches: [development]
+    branches: [main]
   pull_request:
-    branches: [development]
+    branches: [main]
 jobs:
   test:
     runs-on: ubuntu-latest
