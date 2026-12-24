@@ -1,3 +1,8 @@
+![tests](https://github.com/satagniray/agentic-tool-wear-modelling/actions/workflows/tests.yml/badge.svg)
+![license](https://img.shields.io/github/license/satagniray/agentic-tool-wear-modelling)
+![status](https://img.shields.io/badge/status-actively%20developed-brightgreen)
+![release](https://img.shields.io/github/v/release/satagniray/agentic-tool-wear-modelling)
+
 # WearScribe — An LLM Tool-Use Agent That Turns Wear Measurements into Updated Cutting-Tool Geometry
 
 WearScribe is a function-calling agent that takes a flank-wear measurement — in
